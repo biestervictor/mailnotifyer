@@ -1,0 +1,34 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ .Values.mailnotifyer.name }}-ingress
+  namespace: {{ .Values.mailnotifyer.nameSpace }}
+  labels:
+    app.kubernetes.io/name: {{ include "mailnotifyer.name" . }}
+    app.kubernetes.io/instance: {{ .Release.Name }}
+  {{- if .Values.mailnotifyer.tlsEnabled }}
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    cert-manager.io/cluster-issuer: "letsencrypt-prod"
+    nginx.ingress.kubernetes.io/proxy-body-size: "10m"
+  {{- end }}
+spec:
+  ingressClassName: {{ .Values.ingress.className }}
+  {{- if .Values.mailnotifyer.tlsEnabled }}
+  tls:
+    - hosts:
+        - {{ .Values.mailnotifyer.ingress.host }}
+      secretName: {{ .Values.mailnotifyer.secrets }}
+  {{- end }}
+  rules:
+    - host: {{ .Values.mailnotifyer.ingress.host }}
+      http:
+        paths:
+          - path: /
+            pathType: {{ .Values.ingress.pathType }}
+            backend:
+              service:
+                name: {{ .Values.mailnotifyer.name }}
+                port:
+                  number: {{ .Values.mailnotifyer.service.port }}

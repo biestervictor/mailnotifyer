@@ -1,0 +1,73 @@
+mongodb:
+  enabled: false
+  name: mongodb
+  statefulset:
+    image:
+      name: mongo
+      tag: 6
+    port: 27017
+    replicaCount: 1
+    mountPath: /data/db
+  service:
+    port: 27017
+    type: LoadBalancer
+  volumeClaimTemplates:
+    name: mongo-storage
+    resources:
+      requests:
+        storage: 1Gi
+  app:
+    host: 192.168.178.141
+    port: 27017
+    database: mailnotifyer
+    auth: true
+
+volume:
+  accessModes: ReadWriteOnce
+  capacity:
+    storage: 5Gi
+  storageClassNameEnabled: false
+
+ingress:
+  className: nginx
+  pathType: ImplementationSpecific
+
+secretstore:
+  name: azure-kv
+  tenantId: "71b67176-40e1-4d4e-80fe-9251918425b2"
+  vaultUrl: "https://treasurykeyvault.vault.azure.net/"
+
+servicePrincipal:
+  name: azure-sp
+
+mailnotifyer:
+  name: mailnotifyer
+  nameSpace: mailnotifyer
+  image:
+    name: ghcr.io/biestervictor/mailnotifyer
+    tag: "latest"
+  timezone: Europe/Berlin
+  build:
+    version: 0
+    time: "unknown"
+  secrets: my-tls-secret
+  tls:
+    certKey: tls-crt
+    keyKey: tls-key
+  ingress:
+    host: mailnotifyer-kubitos.biester.vip
+    tlsEnabled: true
+  imagePullSecretDecodingStrategy: Base64
+  replicaCount: 1
+  service:
+    type: ClusterIP
+    port: 8080
+  resources:
+    limits:
+      cpu: 1000m
+      memory: 512Mi
+    requests:
+      cpu: 100m
+      memory: 256Mi
+  env:
+    mailEnabled: "true"

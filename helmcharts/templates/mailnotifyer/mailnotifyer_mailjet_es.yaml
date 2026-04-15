@@ -1,0 +1,30 @@
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: {{ .Values.mailnotifyer.name }}-mailjet-external-secret
+  namespace: {{ .Values.mailnotifyer.nameSpace }}
+spec:
+  refreshInterval: 24h
+  secretStoreRef:
+    name: {{ .Values.secretstore.name }}
+    kind: ClusterSecretStore
+  target:
+    name: {{ .Values.mailnotifyer.name }}-mailjet-secret
+    creationPolicy: Owner
+  data:
+    - secretKey: MAILJET_API_KEY
+      remoteRef:
+        key: mailJetApiKey
+        property: value
+    - secretKey: MAILJET_API_SECRET
+      remoteRef:
+        key: mailJetApiSecret
+        property: value
+    - secretKey: MAILNOTIFIER_MAIL_FROM
+      remoteRef:
+        key: mailnotifyerMailFrom
+        property: value
+    - secretKey: MAILNOTIFIER_MAIL_REPLY_TO
+      remoteRef:
+        key: mailnotifyerMailReplyTo
+        property: value

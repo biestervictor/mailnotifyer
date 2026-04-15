@@ -1,0 +1,80 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Values.mailnotifyer.name }}
+  namespace: {{ .Values.mailnotifyer.nameSpace }}
+  labels:
+    app.kubernetes.io/name: {{ include "mailnotifyer.name" . }}
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    app.kubernetes.io/component: application
+    app.kubernetes.io/part-of: mailnotifyer
+spec:
+  replicas: {{ .Values.mailnotifyer.replicaCount }}
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: {{ include "mailnotifyer.name" . }}
+      app.kubernetes.io/instance: {{ .Release.Name }}
+      app.kubernetes.io/component: application
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: {{ include "mailnotifyer.name" . }}
+        app.kubernetes.io/instance: {{ .Release.Name }}
+        app.kubernetes.io/component: application
+      annotations:
+        checksum/config: {{ include (print $.Template.BasePath "/mailnotifyer/mailnotifyer_configmap.yaml") . | sha256sum }}
+    spec:
+      serviceAccountName: {{ .Values.mailnotifyer.name }}-sa
+      {{- if .Values.mailnotifyer.imagePullSecretDecodingStrategy }}
+      imagePullSecrets:
+        - name: {{ .Values.imagePullSecret }}
+      {{- end }}
+      containers:
+        - name: {{ .Chart.Name }}
+          image: "{{ .Values.mailnotifyer.image.name }}:{{ .Values.mailnotifyer.image.tag }}"
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: {{ .Values.mailnotifyer.service.port }}
+              protocol: TCP
+          env:
+            - name: MAILNOTIFIER_BUILD_VERSION
+              value: "{{ .Values.mailnotifyer.build.version }}"
+            - name: MAILNOTIFIER_BUILD_TIME
+              value: "{{ .Values.mailnotifyer.build.time }}"
+            - name: SPRING_DATA_MONGODB_URI
+              value: "mongodb://{{ .Values.mongodb.app.host }}:{{ .Values.mongodb.app.port }}/{{ .Values.mongodb.app.database }}"
+            - name: MAILNOTIFIER_MAIL_ENABLED
+              value: "{{ .Values.mailnotifyer.env.mailEnabled }}"
+            - name: SPRING_PROFILES_ACTIVE
+              value: "kubitos"
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 30
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 3
+          resources:
+            {{- toYaml .Values.mailnotifyer.resources | nindent 12 }}
+          volumeMounts:
+            - name: timezone
+              mountPath: /etc/localtime
+              readOnly: true
+      volumes:
+        - name: timezone
+          hostPath:
+            path: /usr/share/zoneinfo/{{ .Values.mailnotifyer.timezone }}
+      securityContext:
+        fsGroup: 1000
+        runAsNonRoot: true
+        runAsUser: 1000

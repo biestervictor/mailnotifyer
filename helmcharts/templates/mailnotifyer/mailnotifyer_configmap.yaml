@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Values.mailnotifyer.name }}-config
+  namespace: {{ .Values.mailnotifyer.nameSpace }}
+data:
+  TIMEZONE: "{{ .Values.mailnotifyer.timezone }}"
+  SPRING_DATA_MONGODB_URI: "mongodb://{{ .Values.mongodb.app.host }}:{{ .Values.mongodb.app.port }}/{{ .Values.mongodb.app.database }}"
+  SPRING_PROFILES_ACTIVE: "kubitos"

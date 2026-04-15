@@ -1,0 +1,9 @@
+apiVersion: v2
+name: mailnotifyer
+description: REST API and WebUI for sending emails via Mailjet
+
+type: application
+
+version: 0.1.0
+
+appVersion: "0.0.1"

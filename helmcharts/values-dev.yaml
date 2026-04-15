@@ -1,0 +1,39 @@
+mongodb:
+  enabled: true
+  name: mongodb
+  statefulset:
+    image:
+      name: mongo
+      tag: 6
+    port: 27017
+    replicaCount: 1
+    mountPath: /data/db
+  service:
+    port: 27017
+    type: LoadBalancer
+  volumeClaimTemplates:
+    name: mongo-storage
+    resources:
+      requests:
+        storage: 1Gi
+  app:
+    host: mongodb
+    port: 27017
+    database: mailnotifyer
+    auth: false
+
+mailnotifyer:
+  image:
+    tag: "dev-latest"
+  ingress:
+    host: mailnotifyer-dev-kubitos.biester.vip
+  replicaCount: 1
+  resources:
+    limits:
+      cpu: 500m
+      memory: 256Mi
+    requests:
+      cpu: 50m
+      memory: 128Mi
+  env:
+    mailEnabled: "false"
