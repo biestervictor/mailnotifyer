@@ -11,7 +11,7 @@
     </parent>
     <groupId>com.mailnotifyer</groupId>
     <artifactId>mailnotifyer</artifactId>
-    <version>0.0.1</version>
+    <version>0.0.2</version>
     <name>mailnotifyer</name>
     <description>REST API and WebUI for sending emails via Mailjet</description>
     <properties>

@@ -45,7 +45,7 @@ mailnotifyer:
   nameSpace: mailnotifyer
   image:
     name: ghcr.io/biestervictor/mailnotifyer
-    tag: "latest"
+    tag: "6b2c8006211bbf6ce508b02088c8d3f4ca9b5b35"
   timezone: Europe/Berlin
   build:
     version: 0
